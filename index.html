@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Talpak Traders Trading Calculator</title>
+  <style>
+    :root{--bg:#071030;--card:#0b1726;--muted:#9fb1c8;--accent:#ffd166;--accent-2:#06b6d4;--success:#34d399}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#041026 0%, #071229 100%);color:#e6eef6}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#071029}
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:16px;margin-top:18px;box-shadow:0 8px 30px rgba(4,8,20,0.7)}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{padding:8px 12px;border-radius:10px;background:transparent;border:1px solid transparent;cursor:pointer;color:var(--muted)}
+    .tab.active{background:rgba(255,255,255,0.02);border-color:rgba(255,255,255,0.04);color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type=number], input[type=text], select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px}
+    .controls{display:flex;gap:8px;margin-top:12px}
+    button.primary{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#071029;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:10px 12px;border-radius:8px;cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);font-size:13px}
+    th{color:var(--muted);font-weight:600}
+    td.num{font-family:monospace}
+    .small{font-size:12px;color:var(--muted)}
+    @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:520px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="mark">TT</div>
+        <div>
+          <h1>Talpak Traders DCA Trading Calculator</h1>
+          <div class="subtitle">Combined calculators — Gold, Forex, BTC, Indices (one page)</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="gold">XAU/USD (Gold)</button>
+        <button class="tab" data-tab="forex">Forex (Pips)</button>
+        <button class="tab" data-tab="btc">BTC/USD</button>
+        <button class="tab" data-tab="indices">Indices (Points)</button>
+      </div>
+
+      <!-- GOLD -->
+      <section class="pane" id="gold">
+        <div class="grid">
+          <div>
+            <label>Account Balance</label>
+            <input id="gold_balance" type="number" value="2300" step="any">
+          </div>
+          <div>
+            <label>Max Risk %</label>
+            <input id="gold_riskPct" type="number" value="4" step="any">
+          </div>
+          <div>
+            <label>Stop Loss Distance (points)</label>
+            <input id="gold_stopLoss" type="number" value="40" step="any">
+          </div>
+          <div>
+            <label>Value per $ move per Lot</label>
+            <input id="gold_valuePerLot" type="number" value="10" step="any">
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label>Entries (rows)</label>
+            <input id="gold_entries" type="number" value="4" min="1">
+          </div>
+          <div>
+            <label>Starting Entry Price</label>
+            <input id="gold_startPrice" type="text" value="2390.6" placeholder="e.g. 2390.6">
+          </div>
+          <div>
+            <label>Point Distance</label>
+            <input id="gold_pointDistance" type="number" value="40" step="any">
+          </div>
+          <div>
+            <label>Direction</label>
+            <select id="gold_direction"><option value="subtract">Subtract</option><option value="add">Add</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+          <div id="gold_summary" class="small"></div>
+          <div class="controls">
+            <button class="primary" id="gold_calc">Calculate</button>
+            <button class="ghost" id="gold_copy">Copy Table</button>
+            <button class="ghost" id="gold_csv">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="gold_table"></div>
+      </section>
+
+      <!-- FOREX -->
+      <section class="pane" id="forex" style="display:none">
+        <div class="grid">
+          <div>
+            <label>Account Balance</label>
+            <input id="fx_balance" type="number" value="2300" step="any">
+          </div>
+          <div>
+            <label>Max Risk %</label>
+            <input id="fx_riskPct" type="number" value="4" step="any">
+          </div>
+          <div>
+            <label>Stop Loss Distance (PIPS)</label>
+            <input id="fx_stopLoss" type="number" value="40" step="any">
+          </div>
+          <div>
+            <label>Value per $ move per Lot</label>
+            <input id="fx_valuePerLot" type="number" value="10" step="any">
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label>Entries (rows)</label>
+            <input id="fx_entries" type="number" value="4" min="1">
+          </div>
+          <div>
+            <label>Starting Entry Price</label>
+            <input id="fx_startPrice" type="text" value="149.643" placeholder="e.g. 149.643">
+          </div>
+          <div>
+            <label>Pips Distance</label>
+            <input id="fx_pipsDistance" type="number" value="0.4" step="any">
+          </div>
+          <div>
+            <label>Direction</label>
+            <select id="fx_direction"><option value="subtract">Subtract</option><option value="add">Add</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+          <div id="fx_summary" class="small"></div>
+          <div class="controls">
+            <button class="primary" id="fx_calc">Calculate</button>
+            <button class="ghost" id="fx_copy">Copy Table</button>
+            <button class="ghost" id="fx_csv">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="fx_table"></div>
+      </section>
+
+      <!-- BTC -->
+      <section class="pane" id="btc" style="display:none">
+        <div class="grid">
+          <div>
+            <label>Account Balance</label>
+            <input id="btc_balance" type="number" value="2300" step="any">
+          </div>
+          <div>
+            <label>Max Risk %</label>
+            <input id="btc_riskPct" type="number" value="4" step="any">
+          </div>
+          <div>
+            <label>Stop Loss Distance ($)</label>
+            <input id="btc_stopLoss" type="number" value="200" step="any">
+          </div>
+          <div>
+            <label>Value per $ move per Lot</label>
+            <input id="btc_valuePerLot" type="number" value="1" step="any">
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label>Entries (rows)</label>
+            <input id="btc_entries" type="number" value="4" min="1">
+          </div>
+          <div>
+            <label>Starting Entry Price</label>
+            <input id="btc_startPrice" type="text" value="64000" placeholder="e.g. 64000">
+          </div>
+          <div>
+            <label>Price Distance ($)</label>
+            <input id="btc_priceDistance" type="number" value="200" step="any">
+          </div>
+          <div>
+            <label>Direction</label>
+            <select id="btc_direction"><option value="subtract">Subtract</option><option value="add">Add</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+          <div id="btc_summary" class="small"></div>
+          <div class="controls">
+            <button class="primary" id="btc_calc">Calculate</button>
+            <button class="ghost" id="btc_copy">Copy Table</button>
+            <button class="ghost" id="btc_csv">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="btc_table"></div>
+      </section>
+
+      <!-- INDICES -->
+      <section class="pane" id="indices" style="display:none">
+        <div class="grid">
+          <div>
+            <label>Account Balance</label>
+            <input id="idx_balance" type="number" value="2300" step="any">
+          </div>
+          <div>
+            <label>Max Risk %</label>
+            <input id="idx_riskPct" type="number" value="4" step="any">
+          </div>
+          <div>
+            <label>Stop Loss Distance (points)</label>
+            <input id="idx_stopLoss" type="number" value="40" step="any">
+          </div>
+          <div>
+            <label>Value per $ move per Lot</label>
+            <input id="idx_valuePerLot" type="number" value="10" step="any">
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label>Entries (rows)</label>
+            <input id="idx_entries" type="number" value="4" min="1">
+          </div>
+          <div>
+            <label>Starting Entry Price</label>
+            <input id="idx_startPrice" type="text" value="23906" placeholder="e.g. 23906">
+          </div>
+          <div>
+            <label>Point Distance</label>
+            <input id="idx_pointDistance" type="number" value="40" step="any">
+          </div>
+          <div>
+            <label>Direction</label>
+            <select id="idx_direction"><option value="subtract">Subtract</option><option value="add">Add</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+          <div id="idx_summary" class="small"></div>
+          <div class="controls">
+            <button class="primary" id="idx_calc">Calculate</button>
+            <button class="ghost" id="idx_copy">Copy Table</button>
+            <button class="ghost" id="idx_csv">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="idx_table"></div>
+      </section>
+
+    </div>
+
+    <footer style="margin-top:12px;color:var(--muted);font-size:13px">Tip: edit entry price cells after generation. Notes column is editable. CSV exports include the current table.</footer>
+  </div>
+
+  <script>
+    // Tab behavior
+    document.querySelectorAll('.tab').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.pane').forEach(p=>p.style.display='none');
+        document.getElementById(tab).style.display = 'block';
+      });
+    });
+
+    // shared helpers
+    function fmt(n,dec=2){ if (isNaN(n) || !isFinite(n)) return '-'; return Number(n).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+
+    function buildTable(entries, startPrice, distance, sign, lotSize, riskPerEntry){
+      let cum = 0; let priceDecimals = 3;
+      // guess decimals
+      if (String(startPrice).indexOf('.')>-1) priceDecimals = String(startPrice).split('.')[1].length;
+      if (String(distance).indexOf('.')>-1) priceDecimals = Math.max(priceDecimals, String(distance).split('.')[1].length);
+      let html = '<table><thead><tr><th>#</th><th>Entry Price</th><th>Lot Size</th><th>Risk Per Entry ($)</th><th>Cumulative Risk ($)</th><th>Notes</th></tr></thead><tbody>';
+      for(let i=0;i<entries;i++){
+        cum += riskPerEntry;
+        const price = startPrice + sign * distance * i;
+        html += `<tr data-row="${i}">`;
+        html += `<td>${i+1}</td>`;
+        html += `<td><input class="entry-price" value="${startPrice?price.toFixed(priceDecimals):''}"></td>`;
+        html += `<td class="num">${lotSize}</td>`;
+        html += `<td class="num">${fmt(riskPerEntry,2)}</td>`;
+        html += `<td class="num">${fmt(cum,2)}</td>`;
+        html += `<td contenteditable="true" class="small">${i==0?'First Entry':(i==entries-1?'Final Entry':'')}</td>`;
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      return html;
+    }
+
+    // calculator generators for each pane
+    function calcPane(prefix){
+      const balance = parseFloat(document.getElementById(prefix+'_balance').value) || 0;
+      const maxRiskPct = parseFloat(document.getElementById(prefix+'_riskPct').value) || 0;
+      const stopLoss = parseFloat(document.getElementById(prefix+'_stopLoss').value) || 0;
+      const valuePerLot = parseFloat(document.getElementById(prefix+'_valuePerLot').value) || 0;
+      const entries = Math.max(1, parseInt(document.getElementById(prefix+'_entries').value) || 1);
+      const startPrice = parseFloat(document.getElementById(prefix+'_startPrice').value) || 0;
+      const distance = parseFloat((document.getElementById(prefix+'_pointDistance')||document.getElementById(prefix+'_pipsDistance')||document.getElementById(prefix+'_priceDistance')||{value:0}).value) || 0;
+      const direction = document.getElementById(prefix+'_direction').value;
+      const sign = direction === 'subtract' ? -1 : 1;
+
+      const totalRisk = balance * maxRiskPct / 100;
+      const riskPerEntry = totalRisk / entries;
+      const rawLot = (stopLoss * valuePerLot) > 0 ? (riskPerEntry / (stopLoss * valuePerLot)) : 0;
+      const lotSize = Number(rawLot.toFixed(4));
+
+      const summaryId = document.getElementById(prefix+'_summary');
+      const tableId = document.getElementById(prefix+'_table');
+      summaryId.innerHTML = `Total Risk: <strong>$${fmt(totalRisk,2)}</strong> — Risk per entry: <strong>$${fmt(riskPerEntry,2)}</strong> — Lot size (each): <strong>${lotSize}</strong>`;
+
+      tableId.innerHTML = buildTable(entries, startPrice, distance, sign, lotSize, riskPerEntry);
+    }
+
+    // hook buttons
+    document.getElementById('gold_calc').addEventListener('click', ()=>calcPane('gold'));
+    document.getElementById('fx_calc').addEventListener('click', ()=>calcPane('fx'));
+    document.getElementById('btc_calc').addEventListener('click', ()=>calcPane('btc'));
+    document.getElementById('idx_calc').addEventListener('click', ()=>calcPane('idx'));
+
+    // copy and csv helpers
+    function tableToCSV(el){
+      const rows = el.querySelectorAll('tr');
+      const arr = [];
+      rows.forEach(row=>{
+        const cols = row.querySelectorAll('td,th');
+        const vals = Array.from(cols).map(c=>'"'+c.textContent.trim().replace(/"/g,'""')+'"');
+        arr.push(vals.join(','));
+      });
+      return arr.join('\n');
+    }
+
+    function hookCopy(prefix){
+      const copyBtn = document.getElementById(prefix+'_copy');
+      const csvBtn = document.getElementById(prefix+'_csv');
+      copyBtn.addEventListener('click',()=>{
+        const table = document.getElementById(prefix+'_table').querySelector('table');
+        if(!table){ alert('Generate table first'); return; }
+        const txt = tableToCSV(table);
+        navigator.clipboard.writeText(txt).then(()=>alert('Table copied to clipboard'));
+      });
+      csvBtn.addEventListener('click',()=>{
+        const table = document.getElementById(prefix+'_table').querySelector('table');
+        if(!table){ alert('Generate table first'); return; }
+        const csv = tableToCSV(table);
+        const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = prefix+'_risk_table.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+    }
+
+    ['gold','fx','btc','idx'].forEach(hookCopy);
+
+    // initial small render for active tab
+    calcPane('gold');
+
+  </script>
+</body>
+</html>
